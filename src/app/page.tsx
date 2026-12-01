@@ -22,7 +22,7 @@ function formatLagos(iso: string): string {
 export default async function Home({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; detail?: string };
 }) {
   if (!isAuthed()) {
     return (
@@ -114,6 +114,9 @@ export default async function Home({
           <div className="error">
             The app could not save the LinkedIn login. Check the Supabase key
             in Vercel.
+            {searchParams.detail && (
+              <div>Supabase said: {searchParams.detail}</div>
+            )}
           </div>
         )}
         {searchParams.error === 'linkedin' && (

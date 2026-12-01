@@ -81,7 +81,12 @@ export async function GET(req: NextRequest) {
   );
 
   if (error) {
-    return NextResponse.redirect(new URL('/?error=linkedin-save', req.url));
+    const detail = encodeURIComponent(
+      (error.message || 'unknown error').slice(0, 200)
+    );
+    return NextResponse.redirect(
+      new URL(`/?error=linkedin-save&detail=${detail}`, req.url)
+    );
   }
 
   const res = NextResponse.redirect(new URL('/', req.url));
