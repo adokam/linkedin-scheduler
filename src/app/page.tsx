@@ -88,6 +88,39 @@ export default async function Home({
       </div>
 
       <div className="card">
+        {searchParams.error === 'linkedin-state' && (
+          <div className="error">
+            The login check did not match. Try connecting again.
+          </div>
+        )}
+        {searchParams.error === 'linkedin-config' && (
+          <div className="error">
+            A LinkedIn setting is missing in the app. Check the LinkedIn keys
+            in Vercel.
+          </div>
+        )}
+        {searchParams.error === 'linkedin-token' && (
+          <div className="error">
+            LinkedIn would not swap the login for a token. Check the Client
+            Secret in Vercel.
+          </div>
+        )}
+        {searchParams.error === 'linkedin-userinfo' && (
+          <div className="error">
+            LinkedIn would not share the profile. Try connecting again.
+          </div>
+        )}
+        {searchParams.error === 'linkedin-save' && (
+          <div className="error">
+            The app could not save the LinkedIn login. Check the Supabase key
+            in Vercel.
+          </div>
+        )}
+        {searchParams.error === 'linkedin' && (
+          <div className="error">
+            LinkedIn login failed. Please try connecting again.
+          </div>
+        )}
         {connected ? (
           <>
             <p>

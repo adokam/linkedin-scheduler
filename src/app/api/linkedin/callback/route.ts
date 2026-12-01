@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const savedState = req.cookies.get(STATE_COOKIE)?.value;
 
   if (oauthError || !code || !state || state !== savedState) {
-    return NextResponse.redirect(new URL('/?error=linkedin', req.url));
+    return NextResponse.redirect(new URL('/?error=linkedin-state', req.url));
   }
 
   const clientId = process.env.LINKEDIN_CLIENT_ID;
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   const redirectUri = process.env.LINKEDIN_REDIRECT_URI;
 
   if (!clientId || !clientSecret || !redirectUri) {
-    return NextResponse.redirect(new URL('/?error=linkedin', req.url));
+    return NextResponse.redirect(new URL('/?error=linkedin-config', req.url));
   }
 
   // Exchange the code for tokens.
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(new URL('/?error=linkedin', req.url));
+    return NextResponse.redirect(new URL('/?error=linkedin-token', req.url));
   }
 
   const tokens = (await tokenRes.json()) as {
@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
   });
 
   if (!meRes.ok) {
-    return NextResponse.redirect(new URL('/?error=linkedin', req.url));
+    return NextResponse.redirect(new URL('/?error=linkedin-userinfo', req.url));
   }
 
   const me = (await meRes.json()) as { sub: string; name?: string };
@@ -81,7 +81,7 @@ export async function GET(req: NextRequest) {
   );
 
   if (error) {
-    return NextResponse.redirect(new URL('/?error=linkedin', req.url));
+    return NextResponse.redirect(new URL('/?error=linkedin-save', req.url));
   }
 
   const res = NextResponse.redirect(new URL('/', req.url));
