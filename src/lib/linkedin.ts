@@ -72,6 +72,15 @@ export async function getValidAccessToken(
     return tokenRow;
   }
 
+  // LinkedIn does not always issue a refresh token, so a stored one
+  // is not guaranteed. Without one an expired access token can only
+  // be fixed by connecting LinkedIn again.
+  if (!tokenRow.refresh_token) {
+    throw new Error(
+      'LinkedIn login expired and LinkedIn gave no refresh token. Connect LinkedIn again.'
+    );
+  }
+
   const fresh = await refreshAccessToken(tokenRow.refresh_token);
 
   const updates: Record<string, string> = {

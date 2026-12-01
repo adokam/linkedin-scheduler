@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
   const tokens = (await tokenRes.json()) as {
     access_token: string;
     expires_in: number;
-    refresh_token: string;
+    refresh_token?: string;
   };
 
   // Who is this? The sub field is the LinkedIn member id.
@@ -65,11 +65,24 @@ export async function GET(req: NextRequest) {
   const me = (await meRes.json()) as { sub: string; name?: string };
 
   const supabase = getSupabase();
+
+  // LinkedIn does not always return a refresh token on this exchange.
+  // When it doesn't, keep the one already stored, if any. The column
+  // is NOT NULL, so an empty string means "LinkedIn gave no refresh
+  // token this time". The access token still works for 60 days.
+  const { data: existing } = await supabase
+    .from('linkedin_tokens')
+    .select('refresh_token')
+    .eq('id', TOKENS_ROW_ID)
+    .maybeSingle();
+  const refreshToken =
+    tokens.refresh_token ?? existing?.refresh_token ?? '';
+
   const { error } = await supabase.from('linkedin_tokens').upsert(
     {
       id: TOKENS_ROW_ID,
       access_token: tokens.access_token,
-      refresh_token: tokens.refresh_token,
+      refresh_token: refreshToken,
       expires_at: new Date(
         Date.now() + tokens.expires_in * 1000
       ).toISOString(),
